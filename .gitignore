@@ -1,0 +1,17 @@
+# Signaturschlüssel und Passwörter niemals committen
+*.keystore
+*.jks
+*.p12
+*.pfx
+passwort.txt
+# persönliche Daten
+*.xlsx
+*.json
+!app/src/main/assets/manifest.webmanifest
+# Build
+build/
+.gradle/
+local.properties
+*.apk
+*.idsig
+.idea/

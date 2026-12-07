@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2563eb">
+<title>Arbeitszeit</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><h1>Arbeitszeit</h1><span id="todayLabel"></span></header>
+
+<main>
+  <!-- Stempeluhr -->
+  <section id="tab-timer" class="tab active">
+    <div class="clock card">
+      <div id="status" class="status">Nicht gestartet</div>
+      <div id="elapsed" class="elapsed">00:00:00</div>
+      <div id="since" class="muted">&nbsp;</div>
+      <input id="project" list="projects" placeholder="Projekt / Kunde (optional)" autocomplete="off">
+      <datalist id="projects"></datalist>
+      <input id="note" placeholder="Notiz (optional)" autocomplete="off">
+      <div class="row">
+        <button id="btnMain" class="big primary">Start</button>
+        <button id="btnPause" class="big secondary" hidden>Pause</button>
+      </div>
+    </div>
+    <div class="cards">
+      <div class="card stat"><span class="muted">Heute</span><b id="sumToday">0:00</b></div>
+      <div class="card stat"><span class="muted">Diese Woche</span><b id="sumWeek">0:00</b></div>
+      <div class="card stat"><span class="muted">Dieser Monat</span><b id="sumMonth">0:00</b></div>
+    </div>
+  </section>
+
+  <!-- Einträge -->
+  <section id="tab-list" class="tab">
+    <div class="bar">
+      <input type="month" id="monthSel">
+      <button id="btnAdd" class="secondary">+ Eintrag</button>
+      <button id="btnAbs" class="secondary">+ Abwesenheit</button>
+    </div>
+    <div id="monthTotal" class="card total"></div>
+    <div id="absList"></div>
+    <div id="list"></div>
+  </section>
+
+  <!-- Wochenbericht -->
+  <section id="tab-report" class="tab">
+    <div class="bar">
+      <input type="date" id="weekSel" aria-label="Woche wählen">
+      <button id="btnWeekNow" class="secondary">Diese Woche</button>
+    </div>
+    <div class="card">
+      <h2 id="repTitle">Wochenbericht</h2>
+      <table class="rep" id="repTable"></table>
+      <div id="repSummary" class="total"></div>
+    </div>
+    <div class="card">
+      <h2>Urlaub &amp; Krankheit</h2>
+      <div id="absSum"></div>
+    </div>
+    <div class="card">
+      <h2>Export</h2>
+      <button id="btnWeekCsv" class="secondary wide">Woche als CSV exportieren</button>
+      <button id="btnWeekShare" class="secondary wide">Als Text teilen / kopieren</button>
+    </div>
+  </section>
+
+  <!-- Einstellungen / Export -->
+  <section id="tab-settings" class="tab">
+    <div class="card">
+      <h2>Soll-Arbeitszeit pro Wochentag (Std.)</h2>
+      <div class="wh">
+        <label>Mo<input type="number" id="wh0" min="0" max="24" step="0.25" inputmode="decimal"></label>
+        <label>Di<input type="number" id="wh1" min="0" max="24" step="0.25" inputmode="decimal"></label>
+        <label>Mi<input type="number" id="wh2" min="0" max="24" step="0.25" inputmode="decimal"></label>
+        <label>Do<input type="number" id="wh3" min="0" max="24" step="0.25" inputmode="decimal"></label>
+        <label>Fr<input type="number" id="wh4" min="0" max="24" step="0.25" inputmode="decimal"></label>
+        <label>Sa<input type="number" id="wh5" min="0" max="24" step="0.25" inputmode="decimal"></label>
+        <label>So<input type="number" id="wh6" min="0" max="24" step="0.25" inputmode="decimal"></label>
+      </div>
+      <label>Urlaubsanspruch (Tage pro Jahr)
+        <input type="number" id="urlaubJahr" min="0" max="366" step="1" inputmode="numeric">
+      </label>
+      <label>Automatische Pause (Min.), wenn Arbeitszeit &gt; 6 Std. und keine Pause erfasst
+        <input type="number" id="autoPause" min="0" max="120" step="5">
+      </label>
+    </div>
+    <div class="card">
+      <h2>Export</h2>
+      <button id="btnCsv" class="secondary wide">Monat als CSV exportieren</button>
+    </div>
+    <div class="card">
+      <h2>Monat in Excel-Jahresdatei eintragen</h2>
+      <label>Monat <input type="month" id="xlsxMonth"></label>
+      <label class="filebtn secondary wide">Excel-Datei wählen und Monat eintragen
+        <input type="file" id="fileXlsx" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/octet-stream" hidden>
+      </label>
+      <p class="muted">Trägt Beginn, Pause (ab 13:00), Ende, Soll, Urlaub/Krank und Notizen in die Datumszeilen ein. Formeln, Wochensummen und Stundenkonto bleiben erhalten. Die Datei wird als Kopie in „Downloads“ gespeichert.</p>
+    </div>
+    <div class="card">
+      <h2>Sicherung</h2>
+      <button id="btnBackup" class="secondary wide">Sicherung (JSON) speichern</button>
+      <label class="filebtn secondary wide">Sicherung wiederherstellen
+        <input type="file" id="fileRestore" accept="application/json" hidden>
+      </label>
+      <button id="btnWipe" class="danger wide">Alle Daten löschen</button>
+    </div>
+    <p class="muted center">Alle Daten bleiben lokal auf diesem Gerät.<br>Installieren: Chrome-Menü → „App installieren“.</p>
+  </section>
+</main>
+
+<nav class="tabs">
+  <button data-tab="timer" class="active">⏱<span>Stempeln</span></button>
+  <button data-tab="list">📋<span>Einträge</span></button>
+  <button data-tab="report">📊<span>Bericht</span></button>
+  <button data-tab="settings">⚙<span>Optionen</span></button>
+</nav>
+
+<dialog id="dlg">
+  <form method="dialog" id="form">
+    <h2 id="dlgTitle">Eintrag</h2>
+    <label>Beginn <input type="datetime-local" id="fStart" required></label>
+    <label>Ende <input type="datetime-local" id="fEnd" required></label>
+    <label>Pause (Min.) <input type="number" id="fPause" min="0" step="1" value="0"></label>
+    <label>Projekt <input id="fProject" list="projects" autocomplete="off"></label>
+    <label>Notiz <input id="fNote" autocomplete="off"></label>
+    <div class="row">
+      <button type="button" id="fDelete" class="danger">Löschen</button>
+      <button type="button" id="fCancel" class="secondary">Abbrechen</button>
+      <button type="submit" class="primary">Speichern</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="absDlg">
+  <form method="dialog" id="absForm">
+    <h2 id="absTitle">Abwesenheit</h2>
+    <label>Art
+      <select id="aType">
+        <option value="urlaub">Urlaub</option>
+        <option value="krank">Krankmeldung</option>
+      </select>
+    </label>
+    <label>Von <input type="date" id="aFrom" required></label>
+    <label>Bis <input type="date" id="aTo" required></label>
+    <label id="aAuRow" class="check"><input type="checkbox" id="aAU"> AU-Bescheinigung liegt vor</label>
+    <label>Notiz <input id="aNote" autocomplete="off"></label>
+    <div class="row">
+      <button type="button" id="aDelete" class="danger">Löschen</button>
+      <button type="button" id="aCancel" class="secondary">Abbrechen</button>
+      <button type="submit" class="primary">Speichern</button>
+    </div>
+  </form>
+</dialog>
+<div id="toast"></div>
+<script src="vendor/fflate.js"></script>
+<script src="xlsx-monat.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

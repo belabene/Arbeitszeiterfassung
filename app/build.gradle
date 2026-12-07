@@ -1,0 +1,22 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'de.arbeitszeit.app'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'de.arbeitszeit.app'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    // Version geschätzt; im Original enthalten: androidx.webkit, androidx.core
+    implementation 'androidx.webkit:webkit:1.12.1'
+}
